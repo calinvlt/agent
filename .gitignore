@@ -1,0 +1,37 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+!*.pyi
+
+# Virtual environments
+.venv/
+venv/
+
+# Packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Test and coverage output
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Type checker and linter caches
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
