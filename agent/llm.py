@@ -1,0 +1,57 @@
+import json
+import urllib.request
+
+from .response import Response
+
+class LLM:
+    def __init__(
+        self,
+        model: str,
+        base_url = "http://localhost:11434/v1",
+        api_key: str = "no key",
+        think: bool = False
+    ):
+        self.model = model
+        self.base_url = base_url
+        self.api_key = api_key
+        self.think = think
+
+    def generate(self, messages: list[dict], tools: list | None = None) -> Response:
+        body = {
+            "model": self.model,
+            "messages": messages
+        }
+
+        if tools:
+            body["tools"] = tools
+
+        if not self.think:
+            body["reasoning_effort"] = "none"
+
+        req = urllib.request.Request(
+            url=f"{self.base_url}/chat/completions",
+            data=json.dumps(body).encode(), 
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}"
+                }
+        )
+
+        with urllib.request.urlopen(req) as response:
+            data = json.loads(response.read())
+
+        message = data["choices"][0]["message"]
+        tools_calls = message.get("tool_calls")
+        tool_call = tools_calls[0] if tools_calls else None
+        medata = {
+            "model": data["model"],
+            "prompt_tokens": data["usage"]["prompt_tokens"],
+            "completion_tokens": data["usage"]["completion_tokens"],
+        }
+
+        return Response(
+            content=message.get("content"),
+            reasoning=message.get("reasoning"),
+            tool_call=tool_call,
+            metadata=medata
+        )
